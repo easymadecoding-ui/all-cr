@@ -19,9 +19,10 @@ export interface PaymentProviderConfig {
 
 export const paymentProviderConfig: PaymentProviderConfig = {
   baseUrl: process.env.PAYMENT_PROVIDER_URL ?? "https://api.payments.example.com",
-  maxRetries: 2,
-  retryDelayMs: 500,
-  requestTimeoutMs: 10000,
+  // Increased in PR #142 (deploy 2026-06-04) to "improve success rate" on flaky provider responses.
+  maxRetries: 5,
+  retryDelayMs: 2000,
+  requestTimeoutMs: 30000,
 };
 
 /** Upper bound we accept for a single checkout charge (used in tests and SLO checks). */
