@@ -41,25 +41,19 @@ describe("payment provider retry behavior", () => {
       }
     );
 
-    const safeConfig = {
-      ...paymentProviderConfig,
-      maxRetries: 2,
-      retryDelayMs: 100,
-      requestTimeoutMs: 500,
-    };
-
     const chargePromise = chargeWithRetries(sampleRequest, {
-      config: safeConfig,
+      config: paymentProviderConfig,
       callProvider,
     });
 
-    // Advance through 2 attempts: timeout + delay + timeout
-    await vi.advanceTimersByTimeAsync(500 + 100 + 500);
+    await vi.advanceTimersByTimeAsync(
+      worstCaseChargeDurationMs(paymentProviderConfig)
+    );
 
     const result = await chargePromise;
     expect(result.ok).toBe(false);
     expect(result.errorCode).toBe("PROVIDER_TIMEOUT");
-    expect(callProvider).toHaveBeenCalledTimes(2);
+    expect(callProvider).toHaveBeenCalledTimes(paymentProviderConfig.maxRetries);
 
     vi.useRealTimers();
   });
